@@ -2,6 +2,12 @@
 
 A small agent that reaches a goal in a web browser, one checked step at a time. LangGraph runs the steps, and the browser is driven through the MCP server from [computer-use-agent-macos](https://github.com/404-GeniusNotFound/computer-use-agent-macos).
 
+![Animation: a task is typed in Terminal on a Mac, then the cursor opens Chrome, types a book title, clicks Search and finds the answer.](docs/mac-demo.svg)
+
+*Drawn so you can follow each step. In a real run, Chrome stays hidden and your own cursor never moves.*
+
+## How it works
+
 The model only picks the next step. Code decides whether the step is allowed, runs it, and reads the page again to see whether it worked.
 
 [![Animation: the agent clicks a button that does nothing, notices, tries another, asks a person before booking, then checks the page.](docs/how-it-works.svg)](https://404-geniusnotfound.github.io/langgraph-mac-agent/)
