@@ -30,6 +30,8 @@ The model only picks the next step. Code decides whether the step is allowed, ru
 
 After each click, the agent stores what happened in a small knowledge graph: this button opens that page, or this button did nothing. On the next visit, it tells the model what it already knows.
 
+![Animation: OWL and RDF triples record verified links and dead clicks, SHACL rejects invalid graphs, and SPARQL recalls direct and multi-hop routes.](docs/knowledge-graph.svg)
+
 - Facts are RDF, described by an OWL [ontology](src/mac_graph/ontology.ttl) of pages, links, buttons and fields.
 - SPARQL finds the routes from a page, including pages several clicks away.
 - SHACL rules check every fact before it is saved to `~/.mac-graph/knowledge.ttl`.
@@ -66,6 +68,8 @@ uv run mac-graph "Find the price of A Light in the Attic" --url https://books.to
 ```
 
 ## Tests
+
+![Animation: GitHub Actions workflow steps and the six golden evaluation cases defined in evals/golden.json.](docs/golden-eval.svg)
 
 ```bash
 uv run pytest -m "not live"    # graph rules, no browser
