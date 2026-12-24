@@ -10,3 +10,20 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --locked --python 3.12 --extra dev
       - run: uv run pytest -q -m "not live"
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: 404-GeniusNotFound/computer-use-agent-macos
+          path: tools
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked --python 3.12 --extra dev
+      - name: The connection to Antigravity, with a stand-in for it
+        run: uv run pytest -q tests/test_antigravity.py
+      - name: Real tool server and real Chrome, with scripted steps
+        run: uv run pytest -q -m live
+        env:
+          MAC_AGENT_SERVER: ${{ github.workspace }}/tools/src/mcp/server.py

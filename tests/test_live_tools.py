@@ -1,5 +1,7 @@
 """Real MCP server, real headless Chrome, local pages. The model is scripted. Run with: pytest -m live"""
 
+import json
+import shutil
 import subprocess
 import threading
 import time
@@ -9,6 +11,7 @@ from pathlib import Path
 
 import pytest
 
+from mac_graph.antigravity import open_brain
 from mac_graph.graph import build_graph
 from mac_graph.state import Decision
 from mac_graph.tools import ToolFailure, mcp_browser
@@ -42,6 +45,18 @@ async def test_types_searches_and_reads_the_answer(site):
             ("click", "Find a book", {}), ("type", "Title", {"text": "Dune"}), ("click", "Search", {}),
             ("done", "", {"evidence": "shelf 14B"})))
         result = await graph.ainvoke({"goal": "Find Dune", "url": f"{site}/index.html"}, {"configurable": {"thread_id": "1"}})
+    assert result["status"] == "done", result["log"]
+
+
+async def test_version_2_does_the_same_through_a_stand_in_for_antigravity(site, tmp_path, monkeypatch):
+    shutil.copy(Path(__file__).with_name("fake_agy.py"), tmp_path / "agy")
+    monkeypatch.setenv("PATH", str(tmp_path), prepend=":")
+    monkeypatch.setenv("FAKE_AGY_SCRIPT", json.dumps({"turns": [[
+        {"tool": "click", "label": "Find a book"}, {"tool": "type", "label": "Title", "with": {"text": "Dune"}},
+        {"tool": "click", "label": "Search"}, {"tool": "finish", "with": {"evidence": "shelf 14B"}}]]}))
+    async with mcp_browser() as browser, open_brain("v2") as brain:
+        result = await build_graph(browser, brain).ainvoke(
+            {"goal": "Find Dune", "url": f"{site}/index.html"}, {"configurable": {"thread_id": "v2"}, "recursion_limit": 100})
     assert result["status"] == "done", result["log"]
 
 

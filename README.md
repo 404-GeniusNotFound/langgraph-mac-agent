@@ -8,7 +8,7 @@ A small agent that reaches a goal in a web browser, one checked step at a time. 
 
 ## How it works
 
-The model only picks the next step. Code decides whether the step is allowed, runs it, and reads the page again to see whether it worked.
+Antigravity, signed in with your Google AI plan, does the task with this project's browser tools. Each tool call goes through the graph: code decides whether the step is allowed, runs it, and reads the page again to see whether it worked.
 
 [![Animation: the agent clicks a button that does nothing, notices, tries another, asks a person before booking, then checks the page.](docs/how-it-works.svg)](https://404-geniusnotfound.github.io/langgraph-mac-agent/)
 
@@ -19,7 +19,7 @@ The model only picks the next step. Code decides whether the step is allowed, ru
 | Node | What it does |
 |---|---|
 | observe | Opens the page and lists its controls |
-| decide | Asks Gemini for one step that must fit a fixed schema |
+| decide | Waits for the next tool call from Antigravity, which must fit a fixed schema |
 | approve | Pauses the graph until a person allows a risky click, such as Pay or Send |
 | act | Calls the MCP tool |
 | verify | Reads the page again; the tool saying "done" is not proof |
@@ -54,6 +54,7 @@ This starts a local Temporal server for the run, so there is nothing else to ins
 ## Safety
 
 - Uses 2 of the server's 16 tools, in a separate headless Chrome with an empty profile. It never touches your own browser or mouse.
+- Antigravity gets four tools: click, type, finish and give up. Its built-in tools, such as files and commands, are switched off, and the run ends if it uses one.
 - Page text is passed to the model as information, not instructions.
 - Stops after 3 failed tries in a row or 12 steps.
 
@@ -64,15 +65,18 @@ You need macOS, Chrome, [uv](https://docs.astral.sh/uv/) and the Antigravity CLI
 ```bash
 git clone https://github.com/404-GeniusNotFound/computer-use-agent-macos ~/Projects/computer-use-agent-macos
 uv sync --extra dev
+uv run mac-graph --check    # only tests the connection to Antigravity
 uv run mac-graph "Find the price of A Light in the Attic" --url https://books.toscrape.com
 ```
+
+This is version 2. Version 1 used Antigravity in a way that Google's terms do not appear to allow. [What changed, how to go back, and what has been tested](docs/V2.md).
 
 ## Tests
 
 ![Animation: GitHub Actions workflow steps and the six golden evaluation cases defined in evals/golden.json.](docs/golden-eval.svg)
 
 ```bash
-uv run pytest -m "not live"    # graph rules, no browser
+uv run pytest -m "not live"    # graph rules and the Antigravity connection, no browser
 uv run pytest -m live          # real MCP server and Chrome, scripted model
 uv run python evals/run.py     # 6 golden cases with real Gemini
 ```
