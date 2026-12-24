@@ -4,6 +4,7 @@
                   |                             |
                 finish                      diagnose -> decide (retry) or stop
 
+"decide" waits for the next tool call from Antigravity, which runs the task (antigravity.py).
 The model only chooses the next step. Code decides whether it is allowed,
 runs it, and checks the page to see whether it worked.
 """
@@ -11,18 +12,17 @@ runs it, and checks the page to see whether it worked.
 from __future__ import annotations
 
 import re
-from typing import Any, Awaitable, Callable
+from typing import Any
 
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 
+from .brain import Brain
 from .knowledge import SiteKnowledge
 from .state import AgentState, Decision, Observation
 from .tools import Browser, ToolFailure
-
-Brain = Callable[[AgentState], Awaitable[Decision]]
 
 # The only project types a saved run may be rebuilt from.
 SAFE_TYPES = JsonPlusSerializer(allowed_msgpack_modules=[("mac_graph.state", name) for name in ("Observation", "Decision", "Element")])
@@ -61,7 +61,9 @@ def build_graph(browser: Browser, brain: Brain, checkpointer: Any | None = None,
         try:
             choice = await brain(state)
         except Exception as exc:  # a bad model reply must not crash the run
-            return {"status": "failed", "transient": True, "answer": f"The model did not give a usable step: {exc}", "log": ["decide: no usable reply"]}
+            return {"status": "failed", "transient": getattr(exc, "retry", True),  # not when signed out or out of quota
+                    "answer": f"The model did not give a usable step: {exc}",
+                    "log": ["decide: no usable reply"]}
         return {"decision": choice, "steps": state["steps"] + 1,
                 "log": [f"decide: {choice.action} {choice.element or ''} {choice.text!r}".rstrip(" '")]}
 

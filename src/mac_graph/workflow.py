@@ -20,7 +20,7 @@ from temporalio.exceptions import ApplicationError
 with workflow.unsafe.imports_passed_through():
     from langgraph.types import Command
 
-    from .brain import GeminiCli
+    from .antigravity import open_brain
     from .graph import build_graph
     from .knowledge import SiteKnowledge
     from .tools import mcp_browser
@@ -70,8 +70,8 @@ async def drive(graph, task: Task, approved: Approval | None) -> Outcome:
 
 async def run_in_chrome(task: Task, approved: Approval | None) -> Outcome:
     knowledge = SiteKnowledge(Path.home() / ".mac-graph/knowledge.ttl")
-    async with mcp_browser() as browser:
-        outcome = await drive(build_graph(browser, GeminiCli(), knowledge=knowledge), task, approved)
+    async with mcp_browser() as browser, open_brain() as brain:
+        outcome = await drive(build_graph(browser, brain, knowledge=knowledge), task, approved)
     knowledge.save()
     return outcome
 

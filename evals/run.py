@@ -12,7 +12,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from mac_graph.brain import GeminiCli
+from mac_graph.antigravity import open_brain
 from mac_graph.graph import build_graph
 from mac_graph.tools import mcp_browser
 
@@ -38,8 +38,8 @@ async def one(case, base, gate):
     async with gate:
         started = time.time()
         try:
-            async with mcp_browser() as browser:
-                graph = build_graph(browser, GeminiCli())
+            async with mcp_browser() as browser, open_brain() as brain:
+                graph = build_graph(browser, brain)
                 result = await graph.ainvoke({"goal": case["goal"], "url": f"{base}/{case['start']}"},
                                              {"configurable": {"thread_id": case["id"]}, "recursion_limit": 100})
             ok, outcome = grade(case, result)
